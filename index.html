@@ -28,6 +28,8 @@
     --accent-soft:#ECF2F8;
     --oct-90:#B4EC1F;
     --oct-45:#F5E90F;
+    --hl:var(--oct-90);
+    --hl-soft:#F3FBDC;
     --cap:#F4F3EE;
     --cap-line:#DEDDD5;
     --cap-ink:#33322F;
@@ -50,19 +52,34 @@
     -webkit-font-smoothing:antialiased;
   }
   /* fixed background layer (not overridable by host webview theming) */
-  body::before{content:"";position:fixed;inset:0;background:var(--paper);z-index:-1;}
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-1;
+    background-color:var(--paper);
+    background-image:
+      radial-gradient(120% 90% at 50% 8%, rgba(255,255,255,.045), rgba(0,0,0,.16) 88%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)' opacity='0.5'/%3E%3C/svg%3E");
+    background-size:cover,160px 160px;
+    background-blend-mode:normal,soft-light;
+  }
+  body[data-orient="45"]{--hl:var(--oct-45);--hl-soft:#FBF7D8;}
   .wrap{max-width:520px;margin:0 auto;padding:22px 18px 0;position:relative;z-index:0;}
 
   /* Header */
-  header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px;}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px;}
+  .titles .eyebrow{
+    font-family:var(--mono);font-size:10px;color:var(--on-soft);
+    letter-spacing:.34em;text-transform:uppercase;margin:0 0 6px 2px;
+  }
   .titles h1{
-    font-family:var(--serif);font-weight:700;font-size:23px;letter-spacing:.02em;
-    margin:0;line-height:1.15;
+    font-family:var(--serif);font-weight:700;font-size:26px;letter-spacing:.02em;
+    margin:0;line-height:1.1;
     color:var(--on-strong);
   }
-  .titles .sub{
-    font-size:12px;color:var(--muted);letter-spacing:.14em;margin-top:5px;
-    text-transform:uppercase;
+  .titles h1 .hl-dot{
+    display:inline-block;width:8px;height:8px;border-radius:50%;
+    background:var(--hl);margin-left:8px;vertical-align:14px;
+    box-shadow:0 0 10px -1px var(--hl);
+    transition:background .3s, box-shadow .3s;
   }
 
   /* Orientation toggle */
@@ -79,65 +96,77 @@
   .orient .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:-1px;}
   .orient button[data-orient="90"] .dot{background:var(--oct-90);}
   .orient button[data-orient="45"] .dot{background:var(--oct-45);}
-  .orient button[data-orient="90"][aria-pressed="true"]{background:var(--oct-90);color:#2A2A28;}
-  .orient button[data-orient="45"][aria-pressed="true"]{background:var(--oct-45);color:#2A2A28;}
+  .orient button[data-orient="90"][aria-pressed="true"]{background:var(--oct-90);color:#2A2A28;box-shadow:0 0 14px -2px var(--oct-90);}
+  .orient button[data-orient="45"][aria-pressed="true"]{background:var(--oct-45);color:#2A2A28;box-shadow:0 0 14px -2px var(--oct-45);}
   .orient button[aria-pressed="true"] .dot{display:none;}
 
   /* Device stage */
   .stage{
     position:relative;height:238px;margin:4px 0 6px;
     display:flex;align-items:center;justify-content:center;overflow:hidden;
+    animation:settle .7s cubic-bezier(.22,.9,.28,1) both;
+  }
+  @keyframes settle{
+    from{opacity:0;transform:translateY(-10px) scale(.985);}
+    to{opacity:1;transform:none;}
   }
   .device{
     width:min(340px,88vw);transition:transform .5s cubic-bezier(.22,.9,.28,1);
     transform-origin:center;
+    filter:drop-shadow(0 14px 18px rgba(0,0,0,.28)) drop-shadow(0 3px 5px rgba(0,0,0,.22));
   }
   .device.o45{transform:rotate(-45deg) scale(.80);}
   svg{width:100%;height:auto;display:block;overflow:visible;}
   .body-shell{fill:#FFFFFF;stroke:var(--line-2);stroke-width:1.4;}
   .divider{stroke:var(--line);stroke-width:1;}
   .btn-shape{fill:#FFFFFF;stroke:var(--line-2);stroke-width:1.3;transition:fill .2s,stroke .2s;cursor:pointer;}
-  .btn-shape.sel{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.8;}
+  .btn-shape.sel{fill:var(--hl-soft);stroke:var(--hl);stroke-width:2;}
   .btn-id{font-family:var(--mono);font-size:8px;fill:var(--faint);transition:fill .2s;pointer-events:none;letter-spacing:0;}
-  .btn-shape.sel + .btn-id, .sel-id{fill:var(--accent);}
+  .btn-shape.sel + .btn-id, .sel-id{fill:#5A6516;}
   .wheel-base{fill:none;stroke:#ECEBE5;stroke-width:12;transition:stroke .2s;}
-  .wheel-base.sel{stroke:var(--accent);}
+  .wheel-base.sel{stroke:var(--hl);}
   .wheel-teeth{fill:none;stroke:#CDCCC4;stroke-width:12;stroke-dasharray:1.5 3.4;stroke-linecap:round;pointer-events:none;}
   .wheel-hit{fill:none;stroke:#000;stroke-opacity:0;stroke-width:16;pointer-events:stroke;cursor:pointer;}
   .ball-edge{fill:none;stroke:rgba(0,0,0,.16);stroke-width:1;pointer-events:none;}
   .mini-btn{fill:none;stroke:var(--line-2);stroke-width:1.2;pointer-events:none;}
   .caption{
     position:absolute;bottom:2px;left:0;right:0;text-align:center;
-    font-size:11.5px;color:var(--on-soft);letter-spacing:.06em;
+    font-family:var(--mono);font-size:10px;color:var(--on-soft);letter-spacing:.22em;
+    text-transform:uppercase;
   }
 
   /* Layer tabs (4 x 2) */
   .layers{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:2px 0 14px;}
   .layers button{
-    font-family:var(--round);font-weight:500;font-size:12px;
-    background:var(--card);border:1px solid var(--line-2);color:var(--muted);
-    padding:7px 6px;border-radius:10px;cursor:pointer;transition:.18s;
+    font-family:var(--mono);font-weight:400;font-size:12px;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);color:var(--on-soft);
+    padding:8px 6px;border-radius:10px;cursor:pointer;transition:.18s;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;
   }
-  .layers button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .layers button[aria-pressed="true"]{
+    background:var(--hl);border-color:var(--hl);color:#2A2A28;font-weight:500;
+    box-shadow:0 0 14px -2px var(--hl);
+  }
 
   /* Section label */
   .sec-label{
+    display:flex;align-items:center;gap:10px;
     font-size:11px;letter-spacing:.18em;color:var(--on-soft);
-    text-transform:uppercase;margin:20px 2px 9px;font-weight:700;
+    text-transform:uppercase;margin:22px 2px 9px;font-weight:700;
   }
+  .sec-label::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12);}
 
   /* Cards */
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
   .grid.one{grid-template-columns:1fr;}
   .card{
     text-align:left;font-family:var(--round);background:var(--card);
-    border:1px solid var(--line);border-radius:14px;padding:12px 13px;cursor:default;
+    border:1px solid rgba(0,0,0,.05);border-radius:16px;padding:13px 14px;cursor:default;
     box-shadow:var(--shadow);transition:border-color .18s, box-shadow .18s, transform .18s;
     display:flex;flex-direction:column;gap:9px;color:var(--ink);
   }
   .card:active{transform:scale(.985);}
-  .card.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+  .card.sel{border-color:var(--hl);box-shadow:0 0 0 3px var(--hl-soft), var(--shadow);}
   .card-head{display:flex;align-items:center;gap:8px;}
   .chip{
     font-family:var(--mono);font-size:11px;color:var(--cap-ink);
@@ -151,9 +180,9 @@
     font-size:10px;font-weight:700;letter-spacing:.06em;flex:0 0 auto;
     width:46px;text-align:center;border-radius:5px;padding:2px 0;
   }
-  .tag.tap{color:var(--accent);background:var(--accent-soft);}
-  .tag.hold{color:#9A7B3C;background:#F6F0E3;}
-  .tag.dir{color:var(--accent);background:var(--accent-soft);font-size:14px;line-height:1;padding:1px 0;}
+  .tag.tap{color:#FFFFFF;background:#2E2E2B;}
+  .tag.hold{color:#6E6D66;background:transparent;box-shadow:inset 0 0 0 1px #D6D5CD;}
+  .tag.dir{color:#FFFFFF;background:#2E2E2B;font-size:13px;line-height:1;padding:2px 0;}
   .val{font-size:14px;font-weight:500;color:var(--ink);}
   .val-edit{
     font-size:14px;font-weight:500;color:var(--ink);cursor:text;min-width:26px;
@@ -162,7 +191,7 @@
   .val-edit.empty{color:var(--faint);font-weight:400;}
   .val-input{
     font-family:var(--round);font-size:14px;font-weight:500;color:var(--ink);
-    border:1px solid var(--accent);border-radius:7px;padding:3px 8px;width:100%;
+    border:1px solid #2E2E2B;border-radius:7px;padding:3px 8px;width:100%;
     max-width:160px;background:#fff;outline:none;
   }
   .layer-title{display:flex;align-items:center;gap:8px;margin:2px 2px 4px;font-size:12px;color:var(--on-soft);}
@@ -195,9 +224,9 @@
   }
   .mini-act.del{color:#A6604F;border-color:#E7D2CB;font-size:15px;line-height:1;padding:3px 10px;}
   .combo-add{
-    width:100%;font-family:var(--round);font-size:13px;font-weight:500;color:var(--accent);
-    background:var(--accent-soft);border:1px dashed #BFD2E4;border-radius:12px;
-    padding:12px;cursor:pointer;margin-top:2px;
+    width:100%;font-family:var(--round);font-size:13px;font-weight:700;color:var(--on-strong);
+    background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.3);border-radius:14px;
+    padding:12px;cursor:pointer;margin-top:2px;letter-spacing:.04em;
   }
   .combo-editor{background:var(--card);border:1px solid var(--line-2);border-radius:14px;padding:15px;box-shadow:var(--shadow);}
   .ed-label{font-size:11px;letter-spacing:.1em;color:var(--faint);font-weight:700;margin:0 0 9px;}
@@ -206,7 +235,7 @@
     font-family:var(--round);font-size:12.5px;color:var(--muted);background:var(--cap);
     border:1px solid var(--line-2);border-radius:999px;padding:7px 13px;cursor:pointer;transition:.12s;
   }
-  .chips .pick.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .chips .pick.on{background:#2E2E2B;border-color:#2E2E2B;color:#fff;}
   .val-input.wide{max-width:none;width:100%;margin-bottom:15px;}
   .ed-actions{display:flex;gap:8px;}
   .ed-actions button{
@@ -229,23 +258,26 @@
   .foot code{font-family:var(--mono);font-size:11px;color:var(--on-strong);}
   .foot-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
   .foot-actions button{
-    font-family:var(--round);font-size:12.5px;color:var(--muted);
-    background:var(--card);border:1px solid var(--line-2);border-radius:999px;
+    font-family:var(--round);font-size:12.5px;color:var(--on-strong);
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.28);border-radius:999px;
     padding:8px 16px;cursor:pointer;transition:.15s;
   }
   .foot-actions button:active{transform:scale(.97);}
-  .foot-actions .danger{color:#A6604F;border-color:#E7D2CB;}
+  .foot-actions .danger{color:#F2B4A2;border-color:rgba(242,180,162,.5);}
   .export-panel{margin-top:14px;}
   .export-panel .ep-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--on-soft);margin-bottom:7px;}
-  .export-panel .ep-head button{font-family:var(--round);font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--line-2);border-radius:999px;padding:5px 13px;cursor:pointer;}
+  .export-panel .ep-head button{font-family:var(--round);font-size:12px;color:var(--on-strong);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 13px;cursor:pointer;}
   .export-panel textarea{
     width:100%;height:150px;font-family:var(--mono);font-size:11px;color:var(--ink);
     border:1px solid var(--line-2);border-radius:12px;padding:11px;background:var(--card);
     resize:vertical;-webkit-user-select:text;user-select:text;
   }
 
+  :focus-visible{outline:2px solid var(--hl);outline-offset:2px;border-radius:6px;}
+
   @media (prefers-reduced-motion:reduce){
     .device,.card{transition:none;}
+    .stage{animation:none;}
   }
 </style>
 </head>
@@ -253,7 +285,8 @@
 <div class="wrap">
   <header>
     <div class="titles">
-      <h1>Nape&nbsp;Pro Keymap</h1>
+      <div class="eyebrow">Keychron</div>
+      <h1>Nape&nbsp;Pro Keymap<span class="hl-dot" aria-hidden="true"></span></h1>
     </div>
     <div class="orient" id="orient" role="group" aria-label="設置角度">
       <button data-orient="90" aria-pressed="true"><span class="dot"></span>90°</button>
@@ -271,8 +304,8 @@
   <main id="content"></main>
 
   <div class="legend">
-    <span><i style="background:var(--accent-soft);border:1px solid var(--accent)"></i>タップ＝短く押す</span>
-    <span><i style="background:#F6F0E3;border:1px solid #E4D6B0"></i>ホールド＝長押し</span>
+    <span><i style="background:#2E2E2B"></i>タップ＝短く押す</span>
+    <span><i style="background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)"></i>ホールド＝長押し</span>
     <span><i style="background:var(--cap);border:1px solid var(--cap-line)"></i>同時押し</span>
   </div>
 
@@ -295,6 +328,8 @@
    ============================================================ */
 const LAYER_COUNT = 8;
 const BTN_IDS = ["M1","M2","01","02","03","04","wheelUp","wheelDown"];
+const GEST_IDS = ["gestUp","gestDown","gestLeft","gestRight"];
+function blankGest(){ const o={}; GEST_IDS.forEach(k=>o[k]=""); return o; }
 function blank(){ const o={}; BTN_IDS.forEach(k=>o[k]={tap:"",hold:""}); return o; }
 function mkLayer(name, buttons, combos){ return { name, buttons: buttons||blank(), combos: combos||[] }; }
 function padLayers(arr){ for(let i=arr.length;i<LAYER_COUNT;i++) arr.push(mkLayer("レイヤー "+i)); return arr; }
@@ -314,11 +349,13 @@ const CONFIG = {
           wheelUp:{tap:"上にスクロール", hold:""},
           wheelDown:{tap:"下スクロール", hold:""}
         })
-      ])
+      ]),
+      gestures: blankGest()
     },
     "45": {
       caption: "45° 設置",
-      layers: padLayers([])
+      layers: padLayers([]),
+      gestures: blankGest()
     }
   }
 };
@@ -335,6 +372,8 @@ function normalize(d){
       BTN_IDS.forEach(k=>{ if(!L.buttons[k]) L.buttons[k]={tap:"",hold:""}; });
       L.combos = L.combos || [];
     });
+    o.gestures = o.gestures || blankGest();
+    GEST_IDS.forEach(k=>{ if(typeof o.gestures[k] !== "string") o.gestures[k]=""; });
   });
   return d;
 }
@@ -342,6 +381,7 @@ function loadData(){ try{ const s=localStorage.getItem(STORE_KEY); if(s) return 
 function saveData(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); }catch(e){} }
 let DATA = normalize(loadData() || JSON.parse(JSON.stringify(CONFIG)));
 function curLayer(){ return DATA.orientations[state.orient].layers[state.layer]; }
+function curGest(){ return DATA.orientations[state.orient].gestures; }
 
 /* ---- 入力メタ（表示名・位置ヒント） ---- */
 const META = {
@@ -435,7 +475,24 @@ function card(id){
   </div>`;
 }
 
-/* ---- ホイール（上下矢印） ---- */
+/* ---- ボールジェスチャ（上下左右・レイヤー共通） ---- */
+function gestSpan(id){
+  const v = curGest()[id];
+  const empty = !v;
+  const inner = empty ? "＋ 入力" : renderValue(v);
+  return `<span class="val-edit${empty?" empty":""}" data-edit="gest" data-id="${id}">${inner}</span>`;
+}
+function gestureCard(){
+  return `<div class="card" data-nogest="1">
+    <div class="card-head"><span class="chip">ボールジェスチャ</span><span class="pos">全レイヤー共通</span></div>
+    <div class="assign">
+      <div class="row"><span class="tag dir">↑</span>${gestSpan("gestUp")}</div>
+      <div class="row"><span class="tag dir">↓</span>${gestSpan("gestDown")}</div>
+      <div class="row"><span class="tag dir">←</span>${gestSpan("gestLeft")}</div>
+      <div class="row"><span class="tag dir">→</span>${gestSpan("gestRight")}</div>
+    </div>
+  </div>`;
+}
 function wheelCard(){
   const selClass = (state.sel==="wheelUp"||state.sel==="wheelDown") ? " sel" : "";
   return `<div class="card${selClass}" data-input="wheel">
@@ -515,6 +572,9 @@ function render(){
     <div class="sec-label">ホイール</div>
     <div class="grid one">${wheelCard()}</div>
 
+    <div class="sec-label">ボールジェスチャ</div>
+    <div class="grid one">${gestureCard()}</div>
+
     <div class="sec-label">同時押し</div>
     ${comboSection}
   `;
@@ -527,6 +587,7 @@ function startEdit(span){
   if(editingInput) return;
   const kind = span.dataset.edit;
   const cur = (kind==="layer") ? curLayer().name
+            : (kind==="gest")  ? curGest()[span.dataset.id]
                                : curLayer().buttons[span.dataset.id][span.dataset.slot];
   const inp = document.createElement("input");
   inp.type="text"; inp.className="val-input"; inp.value=cur;
@@ -541,6 +602,7 @@ function startEdit(span){
     if(save){
       const v = inp.value.trim();
       if(kind==="layer"){ curLayer().name = v || curLayer().name; }
+      else if(kind==="gest"){ curGest()[span.dataset.id] = v; }
       else { curLayer().buttons[span.dataset.id][span.dataset.slot] = v; }
       saveData();
     }
@@ -557,6 +619,7 @@ function startEdit(span){
 document.getElementById("orient").addEventListener("click", e=>{
   const btn = e.target.closest("[data-orient]"); if(!btn) return;
   state.orient = btn.dataset.orient; state.layer = 0; state.sel = null; state.comboEdit = null;
+  document.body.dataset.orient = state.orient;
   document.querySelectorAll("#orient button").forEach(x=>
     x.setAttribute("aria-pressed", x===btn));
   render();
@@ -657,6 +720,7 @@ btnExport.addEventListener("click", ()=>{
   });
 });
 
+document.body.dataset.orient = state.orient;
 render();
 </script>
 <script>

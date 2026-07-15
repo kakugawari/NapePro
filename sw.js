@@ -1,5 +1,5 @@
 /* Nape Pro Keymap - service worker */
-const CACHE = "napepro-keymap-v1";
+const CACHE = "napepro-keymap-v3";
 const ASSETS = [
   "./",
   "./index.html",
